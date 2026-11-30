@@ -84,4 +84,3 @@ it has recevied a packet on the network interface)
 To play a previously captured my.pcap back on the snw interface:
 
 # tcpreplay -i snw my.pcap
-

@@ -8,6 +8,7 @@ stream = {}
 stream_udp = {}
 
 serializer_bill = { secret_sequence = '0123456789ABCDEF01' }
+serializer_txt = {}
 
 
 logger_file = {serializer = 'serializer_txt',
@@ -30,8 +31,3 @@ log udp any any -> any any (
 ips = {
   rules = local_rules,
 }
-
-
-
-
-

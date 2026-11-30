@@ -4,6 +4,8 @@ cmp output.txt testdata/lioli_tag_test_txt.expected.txt
 
 -- cfg.lua --
 
+serializer_txt = {}
+
 logger_file = { file_name = 'output.txt',
                 serializer = 'serializer_txt' }
 

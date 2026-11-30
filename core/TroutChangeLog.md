@@ -2,6 +2,10 @@
 
 - Merged with version 3.13.2.0 from https://github.com/snort3/snort3
 
+commit fe29cbe7403acc0dd428065a69d8f29cc311c18e (HEAD -> master, tag: 3.13.2.0, origin/master, origin/HEAD)
+Author: Priyanka Gurudev <prbg@cisco.com>
+Date:   Thu Nov 5 10:45:14 2026 -0500
+
 ## 2026-10-26
 
 Added #include <cerrno> to src/main/alt_signal_stack.h

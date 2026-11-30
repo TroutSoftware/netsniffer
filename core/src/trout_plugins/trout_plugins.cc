@@ -24,7 +24,6 @@
 #include "dhcp_option/inspector.h"
 #include "dhcp_option/ips_option.h"
 #include "dhcp_option/ips_option_ip_filter.h"
-#include "discovery/plugin_def.h"
 #include "icmp_logger/plugin_def.h"
 #include "log/logger_file.h"
 #include "log/logger_null.h"
@@ -43,9 +42,8 @@
 #include "mqtt/ips_option_mqtt_field.h"
 #include "mqtt/plugin_def.h"
 #include "smnp/inspector.h"
-#include "trout_netflow/trout_netflow.h"
 #include "trout_netflow2/plugin_def.h"
-// #include "trout_wizard/plugin_def.h"
+
 
 #include "trout_plugins.h"
 
@@ -80,8 +78,6 @@ const snort::BaseApi *trout_plugins[] = {
   &serializer_raw::inspect_api.base,
   &serializer_txt::inspect_api.base,
   &smnp::inspect_api.base,
-  // On hold: &trout::discovery::inspect_api.base,
-  &trout_netflow::inspect_api.base,
   &trout_netflow2::inspect_api.base,
 //  &trout_wizard::inspect_api.base,
 

@@ -19,7 +19,6 @@
 #include "serializer_filter.h"
 
 // Debug includes
-#include <iostream>
 
 namespace serializer_filter {
 namespace {
@@ -192,8 +191,7 @@ class Module : public snort::Module {
     }
 
     if (config_stack.top().serializer.empty()) {
-      snort::ErrorMessage("ERROR: No serializer given for entry\n");
-      std::cout << "MKRTEST: name= " << config_stack.top().name << std::endl;
+      snort::ErrorMessage("ERROR: No serializer given for entry\n");      
       config_stack.pop();
       return false;
     }

@@ -7,6 +7,8 @@ stdout 'did_clear: 2'
 
 -- cfg.lua --
 
+serializer_txt = {}
+
 logger_file = { file_name = 'output.txt',
                 serializer = 'serializer_txt' }
 
