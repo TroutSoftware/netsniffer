@@ -22,6 +22,7 @@
 #include "config.h"
 #endif
 
+#include <cstring>
 #include <vector>
 
 #include "appid_inspector.h"
@@ -176,6 +177,12 @@ TEST(detector_dns_doq_tests, doq_validator_match_full_session)
     result = test_detector->validate_doq(response_args);
     delete flow;
     CHECK_EQUAL(APPID_SUCCESS, result);
+
+    const SfIp* resolved_ip = static_dns_session.get_resolved_ip();
+    CHECK(resolved_ip != nullptr);
+    SfIp expected_ip;
+    expected_ip.pton(AF_INET, "127.0.0.1");
+    CHECK_TRUE(resolved_ip->fast_eq4(expected_ip));
 }
 
 TEST(detector_dns_doq_tests, doq_validator_in_process_cached)
@@ -426,6 +433,139 @@ TEST(detector_dns_bounds_tests, answer_rdlength_past_end_at_uint16_max)
     buf[offset + 10] = 0xFF;
     CHECK_EQUAL(APPID_NOMATCH, DnsValidatorTest::dns_validate_answer(buf.data(), &offset, buf.size(),
         0, 0, false, test_asd, change_bits));
+}
+
+TEST_GROUP(detector_dns_resolved_ip_tests)
+{
+    void teardown() override
+    {
+        static_dns_session.reset();
+    }
+};
+
+static void validate_answer_with_host(const uint8_t* data, uint16_t size, AppIdSession& asd)
+{
+    AppidChangeBits change_bits;
+    uint16_t offset = 0;
+    CHECK_EQUAL(APPID_SUCCESS, DnsValidatorTest::dns_validate_answer(data, &offset, size,
+        0, 0, true, asd, change_bits));
+}
+
+TEST(detector_dns_resolved_ip_tests, a_record_sets_resolved_ip)
+{
+    OdpContext test_odp_ctxt(test_app_config, nullptr);
+    AppIdModule test_module;
+    AppIdInspector test_inspector(test_module);
+    AppIdSession test_asd(IpProtocol::TCP, nullptr, (uint16_t)0, test_inspector, test_odp_ctxt, (uint32_t)0, 0);
+    const uint8_t data[] = {
+        0x00,                   // root name
+        0x00, 0x01, 0x00, 0x01, // type A, class IN
+        0x00, 0x00, 0x00, 0x3c, // TTL
+        0x00, 0x04,             // RDLENGTH
+        0x7f, 0x00, 0x00, 0x01  // 127.0.0.1
+    };
+
+    validate_answer_with_host(data, sizeof(data), test_asd);
+
+    const SfIp* resolved_ip = static_dns_session.get_resolved_ip();
+    CHECK(resolved_ip != nullptr);
+    SfIp expected_ip;
+    expected_ip.pton(AF_INET, "127.0.0.1");
+    CHECK_TRUE(resolved_ip->fast_eq4(expected_ip));
+}
+
+TEST(detector_dns_resolved_ip_tests, aaaa_record_sets_resolved_ip)
+{
+    OdpContext test_odp_ctxt(test_app_config, nullptr);
+    AppIdModule test_module;
+    AppIdInspector test_inspector(test_module);
+    AppIdSession test_asd(IpProtocol::TCP, nullptr, (uint16_t)0, test_inspector, test_odp_ctxt, (uint32_t)0, 0);
+    const uint8_t data[] = {
+        0x00,                   // root name
+        0x00, 0x1c, 0x00, 0x01, // type AAAA, class IN
+        0x00, 0x00, 0x00, 0x3c, // TTL
+        0x00, 0x10,             // RDLENGTH
+        0x20, 0x01, 0x0d, 0xb8, 0x00, 0x00, 0x00, 0x00, // 2001:db8::
+        0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x01
+    };
+
+    validate_answer_with_host(data, sizeof(data), test_asd);
+
+    const SfIp* resolved_ip = static_dns_session.get_resolved_ip();
+    CHECK(resolved_ip != nullptr);
+    CHECK_EQUAL(AF_INET6, resolved_ip->get_family());
+    SfIp expected_ip;
+    expected_ip.pton(AF_INET6, "2001:db8::1");
+    CHECK_EQUAL(0, memcmp(resolved_ip->get_ip6_ptr(), expected_ip.get_ip6_ptr(), 16));
+}
+
+TEST(detector_dns_resolved_ip_tests, first_answer_wins)
+{
+    OdpContext test_odp_ctxt(test_app_config, nullptr);
+    AppIdModule test_module;
+    AppIdInspector test_inspector(test_module);
+    AppIdSession test_asd(IpProtocol::TCP, nullptr, (uint16_t)0, test_inspector, test_odp_ctxt, (uint32_t)0, 0);
+    const uint8_t first[] = {
+        0x00,
+        0x00, 0x01, 0x00, 0x01,
+        0x00, 0x00, 0x00, 0x3c,
+        0x00, 0x04,
+        0x0a, 0x00, 0x00, 0x01  // 10.0.0.1
+    };
+    const uint8_t second[] = {
+        0x00,
+        0x00, 0x01, 0x00, 0x01,
+        0x00, 0x00, 0x00, 0x3c,
+        0x00, 0x04,
+        0x0a, 0x00, 0x00, 0x02  // 10.0.0.2
+    };
+
+    validate_answer_with_host(first, sizeof(first), test_asd);
+    validate_answer_with_host(second, sizeof(second), test_asd);
+
+    const SfIp* resolved_ip = static_dns_session.get_resolved_ip();
+    CHECK(resolved_ip != nullptr);
+    SfIp expected_ip;
+    expected_ip.pton(AF_INET, "10.0.0.1");
+    CHECK_TRUE(resolved_ip->fast_eq4(expected_ip));
+}
+
+TEST(detector_dns_resolved_ip_tests, cname_answer_leaves_resolved_ip_unset)
+{
+    OdpContext test_odp_ctxt(test_app_config, nullptr);
+    AppIdModule test_module;
+    AppIdInspector test_inspector(test_module);
+    AppIdSession test_asd(IpProtocol::TCP, nullptr, (uint16_t)0, test_inspector, test_odp_ctxt, (uint32_t)0, 0);
+    const uint8_t data[] = {
+        0x00,                   // root name
+        0x00, 0x05, 0x00, 0x01, // type CNAME, class IN
+        0x00, 0x00, 0x00, 0x3c, // TTL
+        0x00, 0x02,             // RDLENGTH
+        0xc0, 0x0c              // compressed name
+    };
+
+    validate_answer_with_host(data, sizeof(data), test_asd);
+
+    CHECK(static_dns_session.get_resolved_ip() == nullptr);
+}
+
+TEST(detector_dns_resolved_ip_tests, a_record_bad_rdlength_leaves_resolved_ip_unset)
+{
+    OdpContext test_odp_ctxt(test_app_config, nullptr);
+    AppIdModule test_module;
+    AppIdInspector test_inspector(test_module);
+    AppIdSession test_asd(IpProtocol::TCP, nullptr, (uint16_t)0, test_inspector, test_odp_ctxt, (uint32_t)0, 0);
+    const uint8_t data[] = {
+        0x00,                   // root name
+        0x00, 0x01, 0x00, 0x01, // type A, class IN
+        0x00, 0x00, 0x00, 0x3c, // TTL
+        0x00, 0x05,             // RDLENGTH (not an IPv4 address length)
+        0x7f, 0x00, 0x00, 0x01, 0x00
+    };
+
+    validate_answer_with_host(data, sizeof(data), test_asd);
+
+    CHECK(static_dns_session.get_resolved_ip() == nullptr);
 }
 
 int main(int argc, char** argv)
