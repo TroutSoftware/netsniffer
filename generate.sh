@@ -5,11 +5,20 @@
 # Fail if anything fail
 set -e
 
+
+
 # Defaults:
 
 ME="$0"
 SOURCE_FOLDER="$(cd "$(dirname "$0")" && pwd)"
 SOURCE_SCRIPT_FOLDER="$SOURCE_FOLDER/script_helpers"
+
+trap '
+  rc=$?
+  if [ "$rc" -ne 0 ]; then
+    echo "$ME failed please examine logs files in $BUILD_TOOLS_FOLDER for reason" >&2
+  fi
+' EXIT
 
 CONFIG_FILE="setup.rc"
 

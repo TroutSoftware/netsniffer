@@ -2,6 +2,8 @@
 # build and run
 # make curl autoconf
 
+lddtree
+
 dash
 
 ca-certificates
@@ -36,3 +38,5 @@ readline-dev
 lldb libc++-dev llvm-libunwind-dev compiler-rt clang21-dev lld python3-dev py3-setuptools perl-dev slang-dev llvm21-dev numactl-dev capstone-dev libtraceevent-dev
 
 strace py3-lldb
+
+cpputest
