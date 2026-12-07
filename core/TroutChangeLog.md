@@ -1,3 +1,11 @@
+## 2026-12-07
+
+Updated some build files to enable successfully build of unit tests with
+Ninja
+
+./core/src/js_norm/test/CMakeLists.txt
+./core/src/service_inspectors/http_inspect/test/CMakeLists.txt
+
 ## 2026-11-18
 
 - Merged with version 3.13.2.0 from https://github.com/snort3/snort3

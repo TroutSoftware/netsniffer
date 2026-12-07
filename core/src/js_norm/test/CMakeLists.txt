@@ -1,16 +1,16 @@
-FLEX ( js_tokenizer
+FLEX ( js_tokenizer_js_norm_test
     ${CMAKE_CURRENT_SOURCE_DIR}/../js_tokenizer.l
-    ${CMAKE_CURRENT_BINARY_DIR}/../js_tokenizer.cc
+    ${CMAKE_CURRENT_BINARY_DIR}/../js_tokenizer_js_norm_test.cc
 )
 
-FLEX ( pdf_tokenizer
+FLEX ( pdf_tokenizer_test
     ${CMAKE_CURRENT_SOURCE_DIR}/../pdf_tokenizer.l
-    ${CMAKE_CURRENT_BINARY_DIR}/../pdf_tokenizer.cc
+    ${CMAKE_CURRENT_BINARY_DIR}/../pdf_tokenizer_js_norm_test.cc
 )
 
 add_catch_test( js_normalizer_test
     SOURCES
-        ${js_tokenizer_OUTPUTS}
+        ${js_tokenizer_js_norm_test_OUTPUTS}
         ../js_identifier_ctx.cc
         ../js_normalizer.cc
         ${CMAKE_SOURCE_DIR}/src/helpers/streambuf.cc
@@ -22,7 +22,7 @@ add_catch_test( js_normalizer_test
 
 add_catch_test( js_dealias_test
     SOURCES
-        ${js_tokenizer_OUTPUTS}
+        ${js_tokenizer_js_norm_test_OUTPUTS}
         ../js_identifier_ctx.cc
         ../js_normalizer.cc
         ${CMAKE_SOURCE_DIR}/src/helpers/streambuf.cc
@@ -34,7 +34,7 @@ add_catch_test( js_dealias_test
 
 add_catch_test( js_unescape_test
     SOURCES
-        ${js_tokenizer_OUTPUTS}
+        ${js_tokenizer_js_norm_test_OUTPUTS}
         ../js_identifier_ctx.cc
         ../js_normalizer.cc
         ${CMAKE_SOURCE_DIR}/src/helpers/streambuf.cc
@@ -52,7 +52,7 @@ add_catch_test( js_identifier_ctx_test
 
 add_catch_test( jsn_test
     SOURCES
-        ${js_tokenizer_OUTPUTS}
+        ${js_tokenizer_js_norm_test_OUTPUTS}
         ../js_identifier_ctx.cc
         ../js_norm.cc
         ../js_normalizer.cc
@@ -62,7 +62,7 @@ add_catch_test( jsn_test
 
 add_catch_test( pdf_tokenizer_test
     SOURCES
-        ${pdf_tokenizer_OUTPUTS}
+        ${pdf_tokenizer_js_norm_test_OUTPUTS}
         ${CMAKE_SOURCE_DIR}/src/helpers/streambuf.cc
         js_pdf_norm_test.cc
         js_test_stubs.cc
@@ -72,7 +72,7 @@ if (ENABLE_BENCHMARK_TESTS)
 
     add_catch_test( js_norm_benchmark
         SOURCES
-            ${js_tokenizer_OUTPUTS}
+            ${js_tokenizer_js_norm_test_OUTPUTS}
             ../js_identifier_ctx.cc
             ../js_normalizer.cc
             ${CMAKE_SOURCE_DIR}/src/helpers/streambuf.cc
@@ -84,7 +84,7 @@ if (ENABLE_BENCHMARK_TESTS)
 
     add_catch_test( pdf_tokenizer_benchmark
         SOURCES
-            ${pdf_tokenizer_OUTPUTS}
+            ${pdf_tokenizer_js_norm_test_OUTPUTS}
             ${CMAKE_SOURCE_DIR}/src/helpers/streambuf.cc
             ${CMAKE_SOURCE_DIR}/src/utils/util_cstring.cc
             js_test_stubs.cc
