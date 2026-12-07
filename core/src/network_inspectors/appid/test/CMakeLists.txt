@@ -28,6 +28,8 @@ add_cpputest( appid_ha_test
 )
 
 add_cpputest( appid_dns_session_test
+    SOURCES
+        ../../../sfip/sf_ip.cc
 )
 
 add_cpputest( appid_detector_test
