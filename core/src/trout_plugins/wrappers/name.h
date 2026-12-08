@@ -24,8 +24,12 @@
 namespace trout::templates {
 
 // Simple Name class
-template <FixedString name>
-class Name : public CStringType<name>, public GenericNameBaseClass {};
+template <FixedString name> class Name {
+public:
+  static constexpr const char *get_name() {
+    return CStringType<name>::get_cstring();
+  }
+};
 
 static_assert(NameConcept<Name<"">>, "Name is not compliant with NameConcept");
 

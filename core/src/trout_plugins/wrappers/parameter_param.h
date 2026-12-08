@@ -72,7 +72,7 @@ template <ParamElementsConcept... list> class Param {
   // Extractor functions for elements where we from the preconditions know there
   // must be exactly one of
   static consteval const char *get_name() {
-    return FindType<CheckIsName>::get_cstring();
+    return FindType<CheckIsName>::get_name();
   }
 
   static consteval snort::Parameter::Type get_type() {
@@ -80,7 +80,7 @@ template <ParamElementsConcept... list> class Param {
   }
 
   static consteval const char *get_help_text() {
-    return FindType<CheckIsHelpText>::get_cstring();
+    return FindType<CheckIsHelpText>::get_help_text();
   }
 
   // Extractor functions for elements where we might need a value and
@@ -95,7 +95,7 @@ template <ParamElementsConcept... list> class Param {
 
   static consteval const char *get_default_value() {
     if constexpr (count_of_default_value_elements) {
-      return FindType<CheckIsDefaultValue>::get_cstring();
+      return FindType<CheckIsDefaultValue>::get_default_value();
     } else {
       return nullptr;
     }
@@ -113,7 +113,7 @@ public:
   }
 
   template <FixedString name> static consteval bool is() {
-    return CStringType<name>::is(std::string_view(get_name()));
+    return name == get_name();
   }
 
   // template <FixedString name>
@@ -123,7 +123,7 @@ public:
 
   // Function that sets the value of this parameter to val, if name matches
   bool set(const std::string_view &name, snort::Value &val) {
-    if (std::get<FindType<CheckIsName>>(data).is(name)) {
+    if (std::get<FindType<CheckIsName>>(data).get_name() == name) {
       return std::get<FindType<CheckIsParameterType>>(data).set(val);
     }
     return false;

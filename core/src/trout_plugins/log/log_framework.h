@@ -50,8 +50,8 @@ template <typename T>
 concept BasedOn_LogBase = std::derived_from<T, LogBase>;
 
 class LogDB {
-// TODO: Make this depend on the SnortConfig::get_reload_id(), so each
-//       reload "cycle" has its own little world
+  // TODO: Make this depend on the SnortConfig::get_reload_id(), so each
+  //       reload "cycle" has its own little world
   static std::mutex mutex;
   static std::map<std::string, std::shared_ptr<LogBase>> db;
   static bool register_obj(std::string, std::shared_ptr<LogBase>);

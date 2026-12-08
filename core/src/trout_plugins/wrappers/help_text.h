@@ -22,9 +22,12 @@
 namespace trout::templates {
 
 // Simple Help text class
-template <FixedString help_text>
-class HelpText : public CStringType<help_text>,
-                 public GenericHelpTextBaseClass {};
+template <FixedString help_text> class HelpText {
+public:
+  static constexpr const char *get_help_text() {
+    return CStringType<help_text>::get_cstring();
+  }
+};
 
 static_assert(HelpTextConcept<HelpText<"">>,
               "HelpText is not compliant with HelpTextConcept");

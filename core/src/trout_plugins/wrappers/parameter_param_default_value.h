@@ -23,9 +23,12 @@
 namespace trout::templates {
 
 // Simple default value class
-template <FixedString default_parameter>
-class DefaultValue : public CStringType<default_parameter>,
-                     public GenericDefaultValueBaseClass {};
+template <FixedString default_parameter> class DefaultValue {
+public:
+  static constexpr const char *get_default_value() {
+    return CStringType<default_parameter>::get_cstring();
+  }
+};
 
 static_assert(DefaultValueConcept<DefaultValue<"">>,
               "DefaultValue is not compliant with DefaultValueConcept");

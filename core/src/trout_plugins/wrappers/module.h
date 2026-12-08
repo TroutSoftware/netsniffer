@@ -151,11 +151,11 @@ public:
   std::shared_ptr<SettingsType> get_settings() { return settings; }
 
   static const char *get_module_name() {
-    return FindType<CheckIsName>::get_cstring();
+    return FindType<CheckIsName>::get_name();
   }
 
   static const char *get_module_help() {
-    return FindType<CheckIsHelpText>::get_cstring();
+    return FindType<CheckIsHelpText>::get_help_text();
   }
 };
 

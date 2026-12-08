@@ -59,7 +59,7 @@ template <PegsElementsConcept... list> class Peg {
   // Extractor functions for elements where we from the preconditions know there
   // must be exactly one of
   static consteval const char *get_name() {
-    return FindType<CheckIsName>::get_cstring();
+    return FindType<CheckIsName>::get_name();
   }
 
   static consteval CountType get_type() {
@@ -67,7 +67,7 @@ template <PegsElementsConcept... list> class Peg {
   }
 
   static consteval const char *get_help_text() {
-    return FindType<CheckIsHelpText>::get_cstring();
+    return FindType<CheckIsHelpText>::get_help_text();
   }
 
   // Create an instance of each of our parameters
@@ -80,7 +80,7 @@ public:
   }
 
   template <FixedString name> static consteval bool is() {
-    return CStringType<name>::is(std::string_view(get_name()));
+    return name == get_name();
   }
 
   using GetTypeType = FindType<CheckIsPegsType>;

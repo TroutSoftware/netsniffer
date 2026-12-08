@@ -191,7 +191,7 @@ class Module : public snort::Module {
     }
 
     if (config_stack.top().serializer.empty()) {
-      snort::ErrorMessage("ERROR: No serializer given for entry\n");      
+      snort::ErrorMessage("ERROR: No serializer given for entry\n");
       config_stack.pop();
       return false;
     }

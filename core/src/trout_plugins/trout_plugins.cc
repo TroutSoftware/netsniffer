@@ -44,7 +44,6 @@
 #include "smnp/inspector.h"
 #include "trout_netflow2/plugin_def.h"
 
-
 #include "trout_plugins.h"
 
 // clang-format off

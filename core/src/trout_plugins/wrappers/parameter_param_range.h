@@ -22,9 +22,7 @@ namespace trout::templates {
 
 // Simple range class that takes a cstring as template parameter (transfered
 // directly to snort as is)
-template <FixedString range_parameter>
-class SimpleRange : public GenericRangeBaseClass {
-
+template <FixedString range_parameter> class SimpleRange {
 public:
   static consteval void *get_range() {
     return const_cast<char *>(CStringType<range_parameter>::get_cstring());

@@ -49,22 +49,16 @@ concept ParameterTypeConcept =
 template <class T>
 struct CheckIsParameterType : std::bool_constant<ParameterTypeConcept<T>> {};
 
-// Concept for classes that can fill the snort parameter default value fields
-class GenericDefaultValueBaseClass {};
-
 template <class T>
-concept DefaultValueConcept =
-    ConstexprGetCStringConcept<T> &&
-    std::derived_from<T, GenericDefaultValueBaseClass>;
+concept DefaultValueConcept = requires {
+  typename std::integral_constant<const char *, T::get_default_value()>;
+};
 
 template <class T>
 struct CheckIsDefaultValue : std::bool_constant<DefaultValueConcept<T>> {};
 
-// Concept for classes that can fill the snort Parameter range fields
-class GenericRangeBaseClass {};
-
 template <class T>
-concept RangeConcept = std::derived_from<T, GenericRangeBaseClass> && requires {
+concept RangeConcept = requires {
   { T::get_range() } -> std::same_as<void *>;
 
   // Check functions can be called compile time
