@@ -3,7 +3,7 @@ FLEX ( js_tokenizer_js_norm_test
     ${CMAKE_CURRENT_BINARY_DIR}/../js_tokenizer_js_norm_test.cc
 )
 
-FLEX ( pdf_tokenizer_test
+FLEX ( pdf_tokenizer_js_norm_test
     ${CMAKE_CURRENT_SOURCE_DIR}/../pdf_tokenizer.l
     ${CMAKE_CURRENT_BINARY_DIR}/../pdf_tokenizer_js_norm_test.cc
 )
