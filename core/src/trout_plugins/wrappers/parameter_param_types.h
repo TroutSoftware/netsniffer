@@ -35,8 +35,7 @@ enum class ParameterType {
                                   // // string that defines an interval, bounds
                                   // within range Real =
                                   // snort::Parameter::PT_REAL,       // double
-                                  // Port = snort::Parameter::PT_PORT,       //
-                                  // 0 to 64K-1 unless specified otherwise
+  Port = snort::Parameter::PT_PORT,     // 0 to 64K-1 unless specified otherwise
   String = snort::Parameter::PT_STRING, // any string less than len chars
   // range = "(optional)" if not required (eg on cmd line)
   // Select = snort::Parameter::PT_SELECT,     // any string
@@ -44,8 +43,9 @@ enum class ParameterType {
   // one or more strings appearing in range Enum =
   // snort::Parameter::PT_ENUM,       // string converted to
   // unsigned by range sequence Mac = snort::Parameter::PT_MAC,
-  // // 6-byte mac address IP4 = snort::Parameter::PT_IP4, //
-  // inet_addr() compatible Addr = snort::Parameter::PT_ADDR, //
+  // // 6-byte mac address
+  IPv4 = snort::Parameter::PT_IP4, // inet_addr() compatible
+  // Addr = snort::Parameter::PT_ADDR, //
   // ip4 or ip6 CIDR BitList = snort::Parameter::PT_BIT_LIST, //
   // string that converts to bitset IntList =
   // snort::Parameter::PT_INT_LIST,   // string that contains
@@ -99,6 +99,22 @@ public:
   int get() { return value; }
 };
 
+template <> class ParamStorage<ParameterType::Port> {
+protected:
+  uint16_t value;
+
+public:
+  bool set(snort::Value &val) {
+    value = val.get_int16();
+
+    return true;
+  }
+
+  bool end() { return true; }
+
+  auto get() { return value; }
+};
+
 template <> class ParamStorage<ParameterType::String> {
 protected:
   std::string value;
@@ -112,6 +128,21 @@ public:
   bool end() { return true; }
 
   const std::string &get() { return value; }
+};
+
+template <> class ParamStorage<ParameterType::IPv4> {
+protected:
+  uint32_t ip;
+
+public:
+  bool set(snort::Value &val) {
+    ip = val.get_ip4();
+    return true;
+  }
+
+  bool end() { return true; }
+
+  const uint32_t &get() { return ip; }
 };
 
 // Simple Type containing class

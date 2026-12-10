@@ -15,6 +15,8 @@
 
 namespace bacnet_ip {
 
+using namespace trout::templates;
+
 // clang-format off
 using Settings = ParamList< Param<  Name<"ignore_version">,
                                     Type<ParameterType::Bool>,

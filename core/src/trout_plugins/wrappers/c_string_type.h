@@ -55,7 +55,6 @@ constexpr bool operator==(const FixedString<N> ls, const char *rs) {
   return ls.is(rs);
 }
 
-
 }; // namespace trout::templates
 
 #endif // #ifndef string_from_type_AF8AB2C

@@ -28,6 +28,18 @@
 
 namespace trout::templates {
 
+/**
+ * @brief Template class that defines a single snort setting/configuration
+ *
+ * This template class should be given a list of properties that is used
+ * to generate the snort configuration for the parameter, and parsing it
+ * as well as storing the value of it.
+ *
+ * If a parameter of this class isn't given a default value, it must be
+ * set by the snort configuration, it will return false on the end call
+ * if not set.
+ *
+ */
 template <ParamElementsConcept... list> class Param {
   [[maybe_unused]] static const auto count_of_all_elements = sizeof...(list);
   [[maybe_unused]] static const auto count_of_name_elements =
@@ -101,8 +113,11 @@ template <ParamElementsConcept... list> class Param {
     }
   }
 
-  // Create an instance of each of our parameters
+  /// Keeps an instance of each class given to us as template parameter
   std::tuple<list...> data;
+
+  /// Is set to true when this parameter is given a value
+  bool is_set = false;
 
 public:
   // Static functions operating on the type it self
@@ -116,25 +131,67 @@ public:
     return name == get_name();
   }
 
-  // template <FixedString name>
-  // static constexpr bool am = FindType<CheckIsName>::am<name>;
-
   // Non-static functions operating on instances of the type
+  /**
+   * @brief Lets an instance evaluate to true if it's value is set
+   */
+  explicit operator bool() const { return is_set; }
 
-  // Function that sets the value of this parameter to val, if name matches
+  /**
+   * @brief Function called by the ParamList to set individual values
+   *
+   * The function first checks if the name from snort matches the name
+   * given to this parameter, if the name matches,
+   * ParameterTypeConcept::set(val) is then called on instance stored
+   * in this Param class.
+   *
+   * @param[in] name The name given to the parameter in the config file
+   * @param[in] val The value object for the name
+   *
+   * @return true If the named matched NameConcept::get_name() and
+   *              ParameterTypeConcept::set() returned true, otherwise
+   *              this function will return false
+   */
   bool set(const std::string_view &name, snort::Value &val) {
+
     if (std::get<FindType<CheckIsName>>(data).get_name() == name) {
-      return std::get<FindType<CheckIsParameterType>>(data).set(val);
+
+      // Remember the last set state
+      is_set = std::get<FindType<CheckIsParameterType>>(data).set(val);
+
+      return is_set;
     }
+
+    // The parameter wasn't for us
     return false;
   }
 
-  // Function that applies the value and does final checking
-  bool end() { return std::get<FindType<CheckIsParameterType>>(data).end(); }
+  /**
+   * @brief Function called to validate the sate of the object
+   *
+   * At the end of the processing of a module config block in the config
+   * file, end will be called.  As there might be multiple set's, any
+   * resource allocations should not happen until end() is called.
+   *
+   * @returns True if the parameter was set and ParameterType::end()
+   *          returns true, false will be returned in all other cases
+   */
+  bool end() {
+    return is_set && std::get<FindType<CheckIsParameterType>>(data).end();
+  }
 
-  // Retrieve value, we use decltype to ensure references survive
+  /**
+   * @brief Function to retrieve the value set for this parameter
+   *
+   * Calls ParameterTypeConcept::get() to retrieve the value of this
+   * object.
+   *
+   * The function will assert if set hasn't been called
+   */
   decltype(auto) get() {
-    return std::get<FindType<CheckIsParameterType>>(data).get();
+    assert(is_set);
+    // Parenthesis matters...
+    return (std::get<FindType<CheckIsParameterType>>(data).get());
   }
 };
 

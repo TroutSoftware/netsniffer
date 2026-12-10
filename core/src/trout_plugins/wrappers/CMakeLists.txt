@@ -5,6 +5,7 @@ set( FILE_LIST
     help_text.h
     name.h
     parameter_concepts.h
+    parameter_optional_param.h
     parameter_param.h
     parameter_param_default_value.h
     parameter_param_list.h
