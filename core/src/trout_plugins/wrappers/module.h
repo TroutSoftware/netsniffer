@@ -75,18 +75,27 @@ class Module : public snort::Module {
   template <template <typename> class Predicate>
   using FindType = typename FindMatch<Predicate, module_args...>::type;
 
-  // If params are set, use that type, otherwise default to void
-  template <bool has_settings> struct SettingsTypeFinder {
+  template <int count = count_of_param_lists> struct SettingsTypeFinder {
+    static_assert(count_of_param_lists == 1,
+                  "You can't have more than one settings object");
+    using type = FindType<CheckIsParamList>;
+  };
+
+  template <> struct SettingsTypeFinder<0> {
     using type = void;
   };
 
-  template <> struct SettingsTypeFinder<true> {
-    using type = FindType<CheckIsParamList>;
-  };
-  using SettingsType = typename SettingsTypeFinder<count_of_param_lists>::type;
+  using SettingsType = typename SettingsTypeFinder<>::type;
 
 protected:
-  std::shared_ptr<SettingsType> settings = std::make_shared<SettingsType>();
+  // Only have the shared pointer if it will be used
+  template <int count = count_of_param_lists> struct SettingsContainer {
+    std::shared_ptr<SettingsType> p = std::make_shared<SettingsType>();
+  };
+
+  template <> struct SettingsContainer<0> {};
+
+  SettingsContainer<> settings;
 
 public:
   // Available constructors are chosen depending on a param list being given as
@@ -126,7 +135,7 @@ public:
   // Settings related functions
   bool begin(const char *, int, snort::SnortConfig *) override {
     if constexpr (count_of_param_lists) {
-      settings = std::make_shared<SettingsType>();
+      settings.p = std::make_shared<SettingsType>();
     }
 
     return true;
@@ -134,7 +143,7 @@ public:
 
   bool end(const char *, int, snort::SnortConfig *) override {
     if constexpr (count_of_param_lists) {
-      return settings->end();
+      return settings.p->end();
     } else {
       return true;
     }
@@ -142,13 +151,13 @@ public:
 
   bool set(const char *, snort::Value &val, snort::SnortConfig *) override {
     if constexpr (count_of_param_lists) {
-      return settings->set(val.get_name(), val);
+      return settings.p->set(val.get_name(), val);
     } else {
       return false;
     }
   }
 
-  std::shared_ptr<SettingsType> get_settings() { return settings; }
+  std::shared_ptr<SettingsType> get_settings() { return settings.p; }
 
   static const char *get_module_name() {
     return FindType<CheckIsName>::get_name();
