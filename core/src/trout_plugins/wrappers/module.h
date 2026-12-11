@@ -157,7 +157,13 @@ public:
     }
   }
 
-  std::shared_ptr<SettingsType> get_settings() { return settings.p; }
+  std::shared_ptr<SettingsType> get_settings() {
+    if constexpr (count_of_param_lists) {
+      return settings.p;
+    } else {
+      return {};
+    }
+  }
 
   static const char *get_module_name() {
     return FindType<CheckIsName>::get_name();
