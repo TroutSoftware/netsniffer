@@ -17,100 +17,86 @@
 //--------------------------------------------------------------------------
 // dce_db.h author Neha Sharma <nehash4@cisco.com>
 
-// This implementation provides interface that can be extended for map, list, etc.
-// Currently only map has been implemented to handle multiple smb sessions
+// This implementation provides interface that can be extended for map, list,
+// etc. Currently only map has been implemented to handle multiple smb sessions
 // in single tcp connection. This database will modify/change to handle
 // single smb session spread across multiple tcp connections.
 
 #ifndef DCE_DB_H
 #define DCE_DB_H
 
+#include "dce_utils.h"
+#include <iterator>
 #include <unordered_map>
 #include <vector>
-#include "dce_utils.h"
 
 #include "main/snort_types.h"
 
-template<typename Key, typename Value, typename Hash>
-class DCE2_Db
-{
+template <typename Key, typename Value, typename Hash> class DCE2_Db {
 public:
-
-    virtual bool Insert(const Key& key, Value data) = 0;
-    virtual Value Find(const Key& key) = 0;
-    virtual void Remove(const Key& key) = 0;
-    virtual int GetSize() = 0;
-    virtual std::vector< std::pair<Key, Value> > get_all_entry() = 0;
+  virtual bool Insert(const Key &key, Value data) = 0;
+  virtual Value Find(const Key &key) = 0;
+  virtual void Remove(const Key &key) = 0;
+  virtual int GetSize() = 0;
+  virtual std::vector<std::pair<Key, Value>> get_all_entry() = 0;
 };
 
-template<typename Key, typename Value, typename Hash>
-class DCE2_DbMap : public DCE2_Db<Key, Value, Hash>
-{
+template <typename Key, typename Value, typename Hash>
+class DCE2_DbMap : public DCE2_Db<Key, Value, Hash> {
 public:
+  DCE2_DbMap(bool gc = true) : garbage_collection(gc) {}
 
-    DCE2_DbMap(bool gc = true) :   garbage_collection(gc) { }
-
-    ~DCE2_DbMap()
-    {
-        auto it = Map.cbegin();
-        while (it != Map.cend())
-        {
-            if (garbage_collection)
-                delete it->second;
-            it = Map.erase(it);
-        }
+  ~DCE2_DbMap() {
+    auto it = Map.cbegin();
+    while (it != Map.cend()) {
+      if (garbage_collection)
+        delete it->second;
+      it = Map.erase(it);
     }
+  }
 
-    bool Insert(const Key& key, Value data) override;
-    Value Find(const Key& key) override;
-    void Remove(const Key& key) override;
-    int GetSize() override
-    {
-        return Map.size();
-    }
+  bool Insert(const Key &key, Value data) override;
+  Value Find(const Key &key) override;
+  void Remove(const Key &key) override;
+  int GetSize() override { return Map.size(); }
 
-    std::vector< std::pair<Key, Value> > get_all_entry() override;
+  std::vector<std::pair<Key, Value>> get_all_entry() override;
 
 private:
-    std::unordered_map<Key, Value, Hash> Map;
-    bool garbage_collection = true;
+  std::unordered_map<Key, Value, Hash> Map;
+  bool garbage_collection = true;
 };
 
-template<typename Key, typename Value, typename Hash>
-bool DCE2_DbMap<Key, Value, Hash>::Insert(const Key& key, Value data)
-{
-    return Map.insert(std::make_pair(key,data)).second;
+template <typename Key, typename Value, typename Hash>
+bool DCE2_DbMap<Key, Value, Hash>::Insert(const Key &key, Value data) {
+  return Map.insert(std::make_pair(key, data)).second;
 }
 
-template<typename Key, typename Value, typename Hash>
-Value DCE2_DbMap<Key, Value, Hash>::Find(const Key& key)
-{
-    auto elem = Map.find(key);
-    if (elem != Map.end())
-        return elem->second;
-    return nullptr;
+template <typename Key, typename Value, typename Hash>
+Value DCE2_DbMap<Key, Value, Hash>::Find(const Key &key) {
+  auto elem = Map.find(key);
+  if (elem != Map.end())
+    return elem->second;
+  return nullptr;
 }
 
-template<typename Key, typename Value, typename Hash>
-void DCE2_DbMap<Key, Value, Hash>::Remove(const Key& key)
-{
-    auto elem = Map.find(key);
-    if (elem != Map.end())
-    {
-        if (garbage_collection)
-            delete elem->second;
+template <typename Key, typename Value, typename Hash>
+void DCE2_DbMap<Key, Value, Hash>::Remove(const Key &key) {
+  auto elem = Map.find(key);
+  if (elem != Map.end()) {
+    if (garbage_collection)
+      delete elem->second;
 
-        Map.erase(elem->first);
-    }
+    Map.erase(elem->first);
+  }
 }
 
-template<typename Key, typename Value, typename Hash>
-std::vector< std::pair<Key, Value> >DCE2_DbMap<Key, Value, Hash>::get_all_entry()
-{
-    std::vector<std::pair<Key, Value> > vec;
-    std::copy(Map.begin(), Map.end(), std::back_inserter(vec));
-    return vec;
+template <typename Key, typename Value, typename Hash>
+std::vector<std::pair<Key, Value>>
+DCE2_DbMap<Key, Value, Hash>::get_all_entry() {
+  std::vector<std::pair<Key, Value>> vec;
+  std::copy(Map.begin(), Map.end(), std::back_inserter(vec));
+  return vec;
 }
 
 #endif
-

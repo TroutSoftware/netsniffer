@@ -25,107 +25,96 @@
 #include "sfdaq_config.h"
 
 #include <algorithm>
+#include <iterator>
 
 using namespace std;
 
-static pair<string, string> parse_variable(const char* varkvp)
-{
-    string key = varkvp;
-    string value;
-    size_t pos;
+static pair<string, string> parse_variable(const char *varkvp) {
+  string key = varkvp;
+  string value;
+  size_t pos;
 
-    if ((pos = key.find_first_of('=')) != std::string::npos)
-    {
-        value = key.substr(pos + 1);
-        key.erase(pos);
-    }
+  if ((pos = key.find_first_of('=')) != std::string::npos) {
+    value = key.substr(pos + 1);
+    key.erase(pos);
+  }
 
-    return make_pair(key, value);
+  return make_pair(key, value);
 }
 
 /*
  * SFDAQModuleConfig
  */
 
-SFDAQModuleConfig::SFDAQModuleConfig(const SFDAQModuleConfig& other)
-    : name(other.name), mode(other.mode), variables(other.variables)
-{ }
+SFDAQModuleConfig::SFDAQModuleConfig(const SFDAQModuleConfig &other)
+    : name(other.name), mode(other.mode), variables(other.variables) {}
 
-void SFDAQModuleConfig::set_variable(const char* varkvp)
-{
-    if (varkvp)
-        variables.emplace_back(parse_variable(varkvp));
+void SFDAQModuleConfig::set_variable(const char *varkvp) {
+  if (varkvp)
+    variables.emplace_back(parse_variable(varkvp));
 }
-
 
 /*
  * SFDAQConfig
  */
 
-SFDAQConfig::SFDAQConfig()
-{
-    batch_size = BATCH_SIZE_UNSET;
-    mru_size = SNAPLEN_UNSET;
-    timeout = TIMEOUT_DEFAULT;
+SFDAQConfig::SFDAQConfig() {
+  batch_size = BATCH_SIZE_UNSET;
+  mru_size = SNAPLEN_UNSET;
+  timeout = TIMEOUT_DEFAULT;
 }
 
-SFDAQConfig::~SFDAQConfig()
-{
-    for (auto it : module_configs)
-        delete it;
+SFDAQConfig::~SFDAQConfig() {
+  for (auto it : module_configs)
+    delete it;
 }
 
-void SFDAQConfig::add_input(const char* input)
-{
-    if (input)
-        inputs.emplace_back(input);
+void SFDAQConfig::add_input(const char *input) {
+  if (input)
+    inputs.emplace_back(input);
 }
 
-SFDAQModuleConfig* SFDAQConfig::add_module_config(const char* module_name)
-{
-    SFDAQModuleConfig* modcfg = new SFDAQModuleConfig();
-    modcfg->name = module_name;
-    module_configs.emplace_back(modcfg);
-    return modcfg;
+SFDAQModuleConfig *SFDAQConfig::add_module_config(const char *module_name) {
+  SFDAQModuleConfig *modcfg = new SFDAQModuleConfig();
+  modcfg->name = module_name;
+  module_configs.emplace_back(modcfg);
+  return modcfg;
 }
 
-void SFDAQConfig::add_module_dir(const char* module_dir)
-{
-    if (module_dir)
-        module_dirs.emplace_back(module_dir);
+void SFDAQConfig::add_module_dir(const char *module_dir) {
+  if (module_dir)
+    module_dirs.emplace_back(module_dir);
 }
 
-void SFDAQConfig::set_batch_size(uint32_t batch_size_value)
-{
-    batch_size = batch_size_value;
+void SFDAQConfig::set_batch_size(uint32_t batch_size_value) {
+  batch_size = batch_size_value;
 }
 
-void SFDAQConfig::set_mru_size(int mru_size_value)
-{
-    mru_size = mru_size_value;
+void SFDAQConfig::set_mru_size(int mru_size_value) {
+  mru_size = mru_size_value;
 }
 
-void SFDAQConfig::overlay(const SFDAQConfig* other)
-{
-    if (!other->module_dirs.empty())
-        module_dirs = other->module_dirs;
+void SFDAQConfig::overlay(const SFDAQConfig *other) {
+  if (!other->module_dirs.empty())
+    module_dirs = other->module_dirs;
 
-    if (!other->module_configs.empty())
-    {
-        for (SFDAQModuleConfig *dmc : module_configs)
-            delete dmc;
-        module_configs.clear();
-        module_configs.reserve(other->module_configs.size());
-        transform(other->module_configs.cbegin(), other->module_configs.cend(), back_inserter(module_configs),
-            [](const SFDAQModuleConfig* dmc){ return new SFDAQModuleConfig(*dmc); });
-    }
+  if (!other->module_configs.empty()) {
+    for (SFDAQModuleConfig *dmc : module_configs)
+      delete dmc;
+    module_configs.clear();
+    module_configs.reserve(other->module_configs.size());
+    transform(other->module_configs.cbegin(), other->module_configs.cend(),
+              back_inserter(module_configs), [](const SFDAQModuleConfig *dmc) {
+                return new SFDAQModuleConfig(*dmc);
+              });
+  }
 
-    if (!other->inputs.empty())
-        inputs = other->inputs;
+  if (!other->inputs.empty())
+    inputs = other->inputs;
 
-    if (other->batch_size != BATCH_SIZE_UNSET)
-        batch_size = other->batch_size;
-    if (other->mru_size != SNAPLEN_UNSET)
-        mru_size = other->mru_size;
-    timeout = other->timeout;
+  if (other->batch_size != BATCH_SIZE_UNSET)
+    batch_size = other->batch_size;
+  if (other->mru_size != SNAPLEN_UNSET)
+    mru_size = other->mru_size;
+  timeout = other->timeout;
 }
