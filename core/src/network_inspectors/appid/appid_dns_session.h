@@ -22,7 +22,7 @@
 #ifndef APPID_DNS_SESSION_H
 #define APPID_DNS_SESSION_H
 
-#include <string>
+#include "sfip/sf_ip.h"
 #include "utils/util.h"
 #include "pub_sub/appid_events.h"
 
@@ -57,6 +57,8 @@ public:
         ttl = 0;
         options_offset = 0;
         doh = false;
+        resolved_ip.clear();
+        ip_valid = false;
     }
 
     uint8_t get_state() const
@@ -132,6 +134,15 @@ public:
     bool is_doh() const
     { return doh; }
 
+    const snort::SfIp* get_resolved_ip() const
+    { return ip_valid ? &resolved_ip : nullptr; }
+
+    void set_resolved_ip(const uint8_t* addr, int family)
+    {
+        resolved_ip.set(addr, family);
+        ip_valid = true;
+    }
+
 protected:
     uint8_t state = 0;
     uint8_t response_type = 0;
@@ -142,5 +153,7 @@ protected:
     uint16_t host_offset = 0;
     uint16_t options_offset = 0;
     bool doh = false;
+    snort::SfIp resolved_ip;
+    bool ip_valid = false;
 };
 #endif

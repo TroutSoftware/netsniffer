@@ -326,6 +326,27 @@ APPID_STATUS_CODE DnsValidator::add_dns_response_info(AppIdSession& asd, uint16_
     return APPID_SUCCESS;
 }
 
+APPID_STATUS_CODE DnsValidator::add_dns_response_addr(AppIdSession& asd, uint16_t id,
+    uint16_t record_type, const uint8_t* rdata, uint16_t r_len)
+{
+    bool is_ipv4 = (record_type == PATTERN_A_REC);
+
+    if ((rdata == nullptr) or (r_len != (is_ipv4 ? 4 : 16)))
+        return APPID_NOMATCH;
+
+    AppIdDnsSession* dsession = asd.get_dns_session();
+    if (!dsession)
+        dsession = asd.create_dns_session();
+    if ( ( dsession->get_state() != 0 ) && ( dsession->get_id() != id ) )
+        dsession->reset();
+
+    // The first address of the transaction is the one the client is going to connect to
+    if (!dsession->get_resolved_ip())
+        dsession->set_resolved_ip(rdata, is_ipv4 ? AF_INET : AF_INET6);
+
+    return APPID_SUCCESS;
+}
+
 APPID_STATUS_CODE DnsValidator::dns_validate_label(const uint8_t* data, uint16_t& offset, uint16_t size,
     uint8_t& len, bool& len_valid)
 {
@@ -473,6 +494,10 @@ int DnsValidator::dns_validate_answer(const uint8_t* data, uint16_t* offset, uin
             {
             case PATTERN_A_REC:
             case PATTERN_AAAA_REC:
+                ret = add_dns_response_info(asd, id, nullptr, 0, 0, rcode, ttl, change_bits);
+                if (ret == APPID_SUCCESS)
+                    add_dns_response_addr(asd, id, record_type, data + r_data_offset, r_len);
+                break;
             case PATTERN_CNAME_REC:
             case PATTERN_SRV_REC:
             case PATTERN_TXT_REC:

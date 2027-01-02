@@ -35,6 +35,8 @@ protected:
         uint8_t, uint16_t, uint16_t, uint16_t, AppidChangeBits&);
     static APPID_STATUS_CODE add_dns_response_info(AppIdSession&, uint16_t, const uint8_t*,
         uint8_t, uint16_t, uint8_t, uint32_t, AppidChangeBits&);
+    static APPID_STATUS_CODE add_dns_response_addr(AppIdSession&, uint16_t, uint16_t,
+        const uint8_t*, uint16_t);
     static APPID_STATUS_CODE dns_validate_label(const uint8_t*, uint16_t&, uint16_t, uint8_t&,
         bool&);
     static int dns_validate_query(const uint8_t*, uint16_t*, uint16_t, uint16_t, bool,

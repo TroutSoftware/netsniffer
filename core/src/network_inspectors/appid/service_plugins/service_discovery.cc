@@ -27,6 +27,8 @@
 
 #include <algorithm>
 
+#include "host_tracker/host_cache.h"
+#include "host_tracker/host_cache_segmented.h"
 #include "profiler/profiler.h"
 #include "protocols/packet.h"
 #include "protocols/tcp.h"
@@ -841,6 +843,23 @@ bool ServiceDiscovery::do_service_discovery(AppIdSession& asd, Packet* p,
                 dsession->get_host_len(), client_id, payload_id);
             asd.set_client_appid_data(client_id, change_bits);
             asd.set_payload_appid_data(payload_id);
+
+            // Remember the app id against the address from the answer so the flow the client
+            // opens to it next is identified from the host cache.
+            const SfIp* resolved_ip = dsession->get_resolved_ip();
+            AppId app_id = (client_id > APP_ID_NONE and client_id != APP_ID_DNS) ?
+                client_id : payload_id;
+            if (resolved_ip and app_id > APP_ID_NONE and
+                asd.get_odp_ctxt().is_host_port_app_cache_runtime)
+            {
+                static const IpProtocol protos[] = { IpProtocol::TCP, IpProtocol::UDP };
+                std::lock_guard<std::mutex> lck(AppIdSession::inferred_svcs_lock);
+                bool added = false;
+                for (IpProtocol proto : protos)
+                    host_cache[*resolved_ip]->add_service(0, proto, app_id, true, &added);
+                if (added)
+                    AppIdSession::incr_inferred_svcs_ver();
+            }
         }
         else if (asd.get_service_id() == APP_ID_RTMP)
             asd.examine_rtmp_metadata(change_bits);

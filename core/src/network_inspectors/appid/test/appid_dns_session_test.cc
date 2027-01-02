@@ -76,6 +76,18 @@ TEST(appid_dns_session, set_host)
     STRCMP_EQUAL_TEXT("dns-host", str.c_str(), "Change bits string mismatch");
 }
 
+TEST(appid_dns_session, resolved_ip_reset)
+{
+    AppIdDnsSession dns_session;
+    const uint8_t addr[] = { 10, 1, 2, 3 };
+
+    CHECK(dns_session.get_resolved_ip() == nullptr);
+    dns_session.set_resolved_ip(addr, AF_INET);
+    CHECK(dns_session.get_resolved_ip() != nullptr);
+    dns_session.reset();
+    CHECK(dns_session.get_resolved_ip() == nullptr);
+}
+
 int main(int argc, char** argv)
 {
     int rc = CommandLineTestRunner::RunAllTests(argc, argv);
